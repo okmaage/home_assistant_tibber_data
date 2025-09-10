@@ -227,24 +227,26 @@ async def get_tibber_offline_evs_data(
         ),
     }
     resp = await session.post(TIBBER_API, **post_args)
-
-    data = (await resp.json())["data"]["me"]["myVehicles"]["vehicles"]
-
     res = []
-    for ev_raw in data:
-        ev_dev = {
-            "id": ev_raw["id"],
-        }
-        settings = ev_raw["detailsScreen"]["settings"]
-        for setting in settings:
-            try:
-                val = float(setting["value"])
-            except ValueError:
-                val = setting["value"]
-            ev_dev[setting["key"]] = val
-        if ev_dev.get("batteryLevel") is None or ev_dev.get("brandAndModel") is None:
-            continue
-        res.append(ev_dev)
+
+    if(resp):
+        data = (await resp.json())["data"]["me"]["myVehicles"]["vehicles"]
+
+        
+        for ev_raw in data:
+            ev_dev = {
+                "id": ev_raw["id"],
+            }
+            settings = ev_raw["detailsScreen"]["settings"]
+            for setting in settings:
+                try:
+                    val = float(setting["value"])
+                except ValueError:
+                    val = setting["value"]
+                ev_dev[setting["key"]] = val
+            if ev_dev.get("batteryLevel") is None or ev_dev.get("brandAndModel") is None:
+                continue
+            res.append(ev_dev)
     return res
 
 
