@@ -153,7 +153,7 @@ async def get_tibber_chargers(session, token: str, home_id: str):
 
     resp = await session.post("https://app.tibber.com/v4/gql", **post_args)
     res = []
-    if(resp):
+    if(resp.json()):
         for bubble in (await resp.json())["data"]["me"]["home"]["bubbles"]:
             _LOGGER.debug("Found device: %s", bubble)
             if bubble["type"] == "ev-charger":
@@ -230,7 +230,7 @@ async def get_tibber_offline_evs_data(
     resp = await session.post(TIBBER_API, **post_args)
     res = []
 
-    if(resp):
+    if(resp.json()):
         data = (await resp.json())["data"]["me"]["myVehicles"]["vehicles"]
 
         
