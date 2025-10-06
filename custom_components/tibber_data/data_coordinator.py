@@ -374,7 +374,7 @@ class TibberDataCoordinator(DataUpdateCoordinator):
         else:
             next_update = now + datetime.timedelta(minutes=15)
 
-        await self.tibber_home.update_price_info()
+        await self.tibber_home.update_info_and_price_info()
         prices_tomorrow_available = False
         for key, price in self.tibber_home.price_total.items():
             date = dt_util.parse_datetime(key)
@@ -562,4 +562,7 @@ class TibberDataCoordinator(DataUpdateCoordinator):
 def calculate_subsidy(price):
     """Calculate subsidy. Norway."""
     vat_factor = 1.25
+    if(price is None):
+        return 0
+    
     return max(0, 0.9 * (price - 0.75 * vat_factor))
