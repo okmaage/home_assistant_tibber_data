@@ -374,15 +374,19 @@ class TibberDataCoordinator(DataUpdateCoordinator):
         else:
             next_update = now + datetime.timedelta(minutes=15)
 
-        await self.tibber_home.update_price_info()
+        await self.tibber_home.update_info_and_price_info()
         prices_tomorrow_available = False
         for key, price in self.tibber_home.price_total.items():
             date = dt_util.parse_datetime(key)
+            
             if date.date() == now.date() + datetime.timedelta(days=1):
                 prices_tomorrow_available = True
             if not (date.month == now.month and date.year == now.year):
                 continue
-            month_consumption.add(Consumption(date, None, price, None))
+
+            # Skip quarterly updates
+            if(date.minute == 0):
+                month_consumption.add(Consumption(date, None, price, None))
 
         cons_data_sorted = sorted(list(month_consumption), key=lambda x: x.timestamp)
         for _cons in cons_data_sorted:
@@ -562,4 +566,7 @@ class TibberDataCoordinator(DataUpdateCoordinator):
 def calculate_subsidy(price):
     """Calculate subsidy. Norway."""
     vat_factor = 1.25
+    if(price is None):
+        return 0
+    
     return max(0, 0.9 * (price - 0.75 * vat_factor))

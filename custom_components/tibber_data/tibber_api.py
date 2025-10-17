@@ -113,7 +113,7 @@ async def get_tibber_token(session, email: str, password: str):
         "data": json.dumps({"email": email, "password": password}),
     }
     resp = await session.post(
-        "https://app.tibber.com/v1/login.credentials", **post_args
+        "https://app.tibber.com/login.credentials", **post_args
     )
     res = await resp.json()
     return res.get("token")
@@ -227,10 +227,11 @@ async def get_tibber_offline_evs_data(
         ),
     }
     resp = await session.post(TIBBER_API, **post_args)
+    res = []
 
     data = (await resp.json())["data"]["me"]["myVehicles"]["vehicles"]
 
-    res = []
+    
     for ev_raw in data:
         ev_dev = {
             "id": ev_raw["id"],
