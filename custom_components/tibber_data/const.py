@@ -45,6 +45,12 @@ SENSORS: tuple[SensorEntityDescription, ...] = (
         state_class=SensorStateClass.MEASUREMENT,
     ),
     SensorEntityDescription(
+        key="daily_cost_with_norgespris",
+        name="Daily cost with norgespris",
+        device_class=SensorDeviceClass.MONETARY,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
         key="yearly_cost",
         name="Yearly cost",
         device_class=SensorDeviceClass.MONETARY,
@@ -67,6 +73,12 @@ SENSORS: tuple[SensorEntityDescription, ...] = (
     SensorEntityDescription(
         key="monthly_cost_with_subsidy",
         name="Monthly cost with subsidy",
+        device_class=SensorDeviceClass.MONETARY,
+        state_class=SensorStateClass.MEASUREMENT,
+    ),
+    SensorEntityDescription(
+        key="monthly_cost_with_norgespris",
+        name="Monthly cost with norgespris",
         device_class=SensorDeviceClass.MONETARY,
         state_class=SensorStateClass.MEASUREMENT,
     ),

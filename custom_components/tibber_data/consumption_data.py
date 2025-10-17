@@ -11,6 +11,7 @@ class Consumption:
         self.cons = cons
         self.price = price
         self.cost = cost
+        self.n_price = (0) if cons is None else (0.50 * self.cons)
 
     @property
     def day(self):
@@ -41,7 +42,8 @@ class Consumption:
         cons = f"{self.cons:.2f}" if self.cons else "-"
         cost = f"{self.cost:.2f}" if self.cost else "-"
         price = f"{self.price:.2f}" if self.price else "-"
-        return f"Cons({self.timestamp}, {cons}, {price}, {cost})"
+        n_price = f"{self.n_price:.2f}" if self.n_price else "-"
+        return f"Cons({self.timestamp}, {cons}, {price}, {cost}, {n_price})"
 
     def __repr__(self):
         return self.__str__()

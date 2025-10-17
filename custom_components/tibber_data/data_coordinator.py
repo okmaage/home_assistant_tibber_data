@@ -374,14 +374,22 @@ class TibberDataCoordinator(DataUpdateCoordinator):
         else:
             next_update = now + datetime.timedelta(minutes=15)
 
-        await self.tibber_home.update_price_info()
+        await self.tibber_home.update_info_and_price_info()
         prices_tomorrow_available = False
+        
+        _LOGGER.debug("OKM prise items: %s", self.tibber_home.price_total.items())
+        
         for key, price in self.tibber_home.price_total.items():
             date = dt_util.parse_datetime(key)
+            _LOGGER.debug("OKM dato: %s", date)
             if date.date() == now.date() + datetime.timedelta(days=1):
                 prices_tomorrow_available = True
             if not (date.month == now.month and date.year == now.year):
                 continue
+
+            # Skip quarterly updates
+            #if(date.minute == 0):
+            #    month_consumption.add(Consumption(date, None, price, None))
             month_consumption.add(Consumption(date, None, price, None))
 
         cons_data_sorted = sorted(list(month_consumption), key=lambda x: x.timestamp)
@@ -417,7 +425,9 @@ class TibberDataCoordinator(DataUpdateCoordinator):
         total_cons = 0
         total_cons_day = 0
         total_cost_day_subsidy = 0
+        total_cost_day_norgespris= 0
         total_cost_month_subsidy = 0
+        total_cost_month_norgespris = 0
         for cons in month_consumption:
             _total_price += cons.price if cons.price else 0
             _n_price += 1 if cons.price else 0
@@ -430,18 +440,22 @@ class TibberDataCoordinator(DataUpdateCoordinator):
             total_cost_month_subsidy += (
                 cons.cost - calculate_subsidy(cons.price) * cons.cons
             )
+            total_cost_month_norgespris += cons.n_price
             if cons.day == now.date():
                 total_cost_day += cons.cost
                 total_cons_day += cons.cons
                 total_cost_day_subsidy += (
                     cons.cost - calculate_subsidy(cons.price) * cons.cons
                 )
+                total_cost_day_norgespris += cons.n_price
         data["monthly_avg_price"] = total_price / n_price if n_price > 0 else None
         data["customer_avg_price"] = total_cost / total_cons if total_cons > 0 else None
 
         data["daily_cost_with_subsidy"] = total_cost_day_subsidy
+        data["daily_cost_with_norgespris"] = total_cost_day_norgespris
         data["monthly_cost_with_subsidy"] = total_cost_month_subsidy
-
+        data["monthly_cost_with_norgespris"] = total_cost_month_norgespris
+        
         yearly_cost = 0
         yearly_cons = 0
         for _hour in cons_data:
@@ -562,4 +576,7 @@ class TibberDataCoordinator(DataUpdateCoordinator):
 def calculate_subsidy(price):
     """Calculate subsidy. Norway."""
     vat_factor = 1.25
+    if(price is None):
+        return 0
+    
     return max(0, 0.9 * (price - 0.75 * vat_factor))
