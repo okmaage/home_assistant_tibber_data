@@ -113,7 +113,7 @@ async def get_tibber_token(session, email: str, password: str):
         "data": json.dumps({"email": email, "password": password}),
     }
     resp = await session.post(
-        "https://app.tibber.com/v1/login.credentials", **post_args
+        "https://app.tibber.com/login.credentials", **post_args
     )
     res = await resp.json()
     return res.get("token")
@@ -153,11 +153,10 @@ async def get_tibber_chargers(session, token: str, home_id: str):
 
     resp = await session.post("https://app.tibber.com/v4/gql", **post_args)
     res = []
-    if(resp.json()):
-        for bubble in (await resp.json())["data"]["me"]["home"]["bubbles"]:
-            _LOGGER.debug("Found device: %s", bubble)
-            if bubble["type"] == "ev-charger":
-                res.append(bubble["id"])
+    for bubble in (await resp.json())["data"]["me"]["home"]["bubbles"]:
+        _LOGGER.debug("Found device: %s", bubble)
+        if bubble["type"] == "ev-charger":
+            res.append(bubble["id"])
     return res
 
 
@@ -230,24 +229,23 @@ async def get_tibber_offline_evs_data(
     resp = await session.post(TIBBER_API, **post_args)
     res = []
 
-    if(resp.json()):
-        data = (await resp.json())["data"]["me"]["myVehicles"]["vehicles"]
+    data = (await resp.json())["data"]["me"]["myVehicles"]["vehicles"]
 
-        
-        for ev_raw in data:
-            ev_dev = {
-                "id": ev_raw["id"],
-            }
-            settings = ev_raw["detailsScreen"]["settings"]
-            for setting in settings:
-                try:
-                    val = float(setting["value"])
-                except ValueError:
-                    val = setting["value"]
-                ev_dev[setting["key"]] = val
-            if ev_dev.get("batteryLevel") is None or ev_dev.get("brandAndModel") is None:
-                continue
-            res.append(ev_dev)
+    
+    for ev_raw in data:
+        ev_dev = {
+            "id": ev_raw["id"],
+        }
+        settings = ev_raw["detailsScreen"]["settings"]
+        for setting in settings:
+            try:
+                val = float(setting["value"])
+            except ValueError:
+                val = setting["value"]
+            ev_dev[setting["key"]] = val
+        if ev_dev.get("batteryLevel") is None or ev_dev.get("brandAndModel") is None:
+            continue
+        res.append(ev_dev)
     return res
 
 

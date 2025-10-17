@@ -378,11 +378,15 @@ class TibberDataCoordinator(DataUpdateCoordinator):
         prices_tomorrow_available = False
         for key, price in self.tibber_home.price_total.items():
             date = dt_util.parse_datetime(key)
+            
             if date.date() == now.date() + datetime.timedelta(days=1):
                 prices_tomorrow_available = True
             if not (date.month == now.month and date.year == now.year):
                 continue
-            month_consumption.add(Consumption(date, None, price, None))
+
+            # Skip quarterly updates
+            if(date.minute == 0):
+                month_consumption.add(Consumption(date, None, price, None))
 
         cons_data_sorted = sorted(list(month_consumption), key=lambda x: x.timestamp)
         for _cons in cons_data_sorted:
